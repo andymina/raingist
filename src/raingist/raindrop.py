@@ -61,6 +61,10 @@ class Raindrop:
     def get(self, rid: int) -> dict:
         return self._req("GET", f"/raindrop/{rid}")["item"]
 
+    def default_title(self, link: str) -> str:
+        """The title Raindrop itself gives a new bookmark of `link`."""
+        return self._req("GET", "/import/url/parse", params={"url": link}).get("item", {}).get("title") or ""
+
     def update(self, rid: int, **fields) -> dict:
         return self._req("PUT", f"/raindrop/{rid}", json=fields)["item"]
 

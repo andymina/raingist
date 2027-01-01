@@ -17,6 +17,12 @@ class FakeRaindrop:
     def __init__(self, items):
         self.items = {i["_id"]: i for i in items}
         self.updates = []
+        self.default = ""
+
+    def default_title(self, link):
+        if isinstance(self.default, Exception):
+            raise self.default
+        return self.default
 
     def get(self, rid):
         return copy.deepcopy(self.items[rid])
@@ -131,6 +137,18 @@ def test_blocked(settings):
     assert pipeline.blocked(settings, item(tags=["raingist-skip"]))
     assert pipeline.blocked(settings, item(tags=["Raingist-Failed"]))
     assert not pipeline.blocked(settings, item(tags=["raingist-failed", "raingist-redo"]))
+
+@pytest.mark.parametrize("title,default,replaced", [
+    ("Brand new wording! TikTok · Tyler", "Brand new wording! TikTok · Tyler", True),
+    ("My ramen spot", "Brand new wording! TikTok · Tyler", False),
+    ("My ramen spot", "", False),
+    ("My ramen spot", pipeline.RaindropError("down"), False),
+])
+def test_title_replaced_only_when_raindrop_filled_it_in(settings, tmp_path, ok, title, default, replaced):
+    rd = FakeRaindrop([item() | {"title": title}])
+    rd.default = default
+    assert run(settings, tmp_path, rd) == "done"
+    assert ("title" in rd.updates[0][1]) == replaced
 
 @pytest.mark.parametrize("titles,expected", [(["Food", "raingist"], 1), (["Food", " Raingist "], 1)])
 def test_find_inbox(titles, expected):
