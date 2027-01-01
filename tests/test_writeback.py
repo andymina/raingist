@@ -51,8 +51,15 @@ def test_is_placeholder_title():
     assert wb.is_placeholder_title("TikTok - Make Your Day", "https://t/x")
     assert wb.is_placeholder_title("https://t/x", "https://t/x")
     assert wb.is_placeholder_title("TikTok · Tyler Mommsen", "https://t/x")
+    assert wb.is_placeholder_title("Watch the full video now! TikTok · Tyler Mommsen", "https://t/x")
+    assert wb.is_placeholder_title("Check out this TikTok I found! TikTok · Tyler Mommsen", "https://t/x")
+    assert wb.is_placeholder_title("Visit TikTok to discover videos!", "https://t/x")
     assert not wb.is_placeholder_title("Real title", "https://t/x")
     assert not wb.is_placeholder_title("TikTok tips · my list", "https://t/x")
+    assert not wb.is_placeholder_title("Watch the full video now! Knife skills", "https://t/x")
+    assert not wb.is_placeholder_title("Check out this TikTok I found! Best ramen", "https://t/x")
+    assert not wb.is_placeholder_title("Visit TikTok to discover videos! Ramen ideas", "https://t/x")
+    assert not wb.is_placeholder_title("Ramen recipe TikTok · Tyler Mommsen", "https://t/x")
 
 def test_split_note():
     sp = wb.split_note

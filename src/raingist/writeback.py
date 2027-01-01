@@ -4,8 +4,12 @@ from functools import reduce
 MARKER = "**AI summary**"
 LEGACY_FOOTER = "_source:"   # last line of blocks written before 2026-10-14
 FAIL_MARKER = "_raingist-failed:"
-PLACEHOLDER_TITLES = {"tiktok - make your day", "tiktok", ""}
-PLACEHOLDER_PREFIXES = ("tiktok · ",)   # Raindrop's default "TikTok · <creator name>"
+PLACEHOLDER_TITLES = {"tiktok - make your day", "tiktok", "", "visit tiktok to discover videos!"}
+PLACEHOLDER_PREFIXES = (   # default titles, each followed by the creator name
+    "tiktok · ",
+    "watch the full video now! tiktok · ",
+    "check out this tiktok i found! tiktok · ",
+)
 MAX_NOTE = 10000   # Raindrop's hard limit; the API rejects longer notes
 RESERVED_PREFIX = "raingist-"   # state/control tags live here; generated tags never may
 

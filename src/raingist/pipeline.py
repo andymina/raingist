@@ -117,6 +117,17 @@ def route(summary, catalog: list[dict]) -> int:
         return summary.collection_id
     return UNSORTED
 
+def has_default_title(rd: Raindrop, item: dict) -> bool:
+    """True when the owner didn't write the title: a known placeholder, or exactly what Raindrop fills in for the link."""
+    title = item.get("title") or ""
+    if writeback.is_placeholder_title(title, item["link"]):
+        return True
+    try:
+        return title.strip() == rd.default_title(item["link"]).strip()
+    except RaindropError as e:   # can't tell whose title it is: keep it, the summary still gets written
+        log.warning("item %s: default title lookup failed, keeping the title: %s", item["_id"], e)
+        return False
+
 def process_item(s: Settings, acct: Account, rd: Raindrop, attempts: Attempts, rid: int, existing_tags: list[str],
                  inbox: int, catalog: list[dict], dry_run: bool = False, placements: Placements | None = None) -> str:
     """Returns one of: done, failed, retry, noop. Done = enriched and routed out of the inbox in one PUT."""
@@ -150,7 +161,7 @@ def process_item(s: Settings, acct: Account, rd: Raindrop, attempts: Attempts, r
     fields = {"note": writeback.merge_note(kept, writeback.build_block(summary, writeback.creator_label(ex.creator, ex.author))),
               "tags": writeback.strip_reserved(writeback.merge_tags(item.get("tags", []), chosen)),
               "collection": {"$id": dest}}
-    if writeback.is_placeholder_title(item.get("title"), item["link"]) and summary.title.strip():
+    if summary.title.strip() and has_default_title(rd, item):
         fields["title"] = summary.title.strip()[:1000]
     log.info("[%s] item %s -> collection %s (picked %s, %s: %s)", acct.id, rid,
              next((c["title"] for c in catalog if c["id"] == dest), "Unsorted"), summary.collection_id,
